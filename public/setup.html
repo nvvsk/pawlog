@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pawlog — First Run Setup</title>
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/png" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="auth-body">
+  <main class="auth-card">
+    <h1>Welcome to Pawlog</h1>
+    <p class="muted">Choose a username and password to secure your records.</p>
+    <form id="setup-form" autocomplete="on">
+      <label>Username
+        <input type="text" name="username" autocomplete="username" required autofocus />
+      </label>
+      <label>Password (min 8 chars)
+        <input type="password" name="password" autocomplete="new-password" minlength="8" required />
+      </label>
+      <label>Confirm Password
+        <input type="password" name="confirm" autocomplete="new-password" minlength="8" required />
+      </label>
+      <button type="submit">Create account</button>
+      <p class="error" id="setup-error" hidden></p>
+    </form>
+  </main>
+  <script src="/js/setup.js"></script>
+</body>
+</html>

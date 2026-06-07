@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pawlog — Pet</title>
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topnav">
+    <div class="brand"><a href="/pets">Pawlog</a></div>
+    <nav>
+      <a href="/pets">Pets</a>
+      <a href="/export">Export</a>
+      <a href="#" id="logout">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <a href="/pets" class="back-link">&larr; Back to pets</a>
+
+    <section class="pet-header" id="pet-header"></section>
+
+    <section class="photo-history">
+      <div class="section-head">
+        <h2>Photo History</h2>
+        <label class="upload-btn primary">
+          Upload Photo
+          <input type="file" id="photo-upload" accept="image/*" hidden />
+        </label>
+      </div>
+      <div id="photo-history" class="thumb-row"></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="records">Records</button>
+      <button class="tab" data-tab="vitals">Vitals</button>
+      <button class="tab" data-tab="due">Due Soon</button>
+    </div>
+
+    <!-- Records Tab -->
+    <section class="tab-panel active" id="tab-records">
+      <div class="section-head">
+        <h2>Records</h2>
+        <button id="add-record-btn" class="primary">Add Record</button>
+      </div>
+      <div class="table-wrap">
+        <table id="records-table">
+          <thead>
+            <tr>
+              <th>Date</th><th>Type</th><th>Product/Identifier</th><th>Next Due</th>
+              <th>Notes</th><th>Vitals</th><th>Photos</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="records-empty" class="muted" hidden>No records yet.</p>
+    </section>
+
+    <!-- Vitals Tab -->
+    <section class="tab-panel" id="tab-vitals">
+      <div class="section-head">
+        <h2>Vitals</h2>
+        <button id="add-vitals-btn" class="primary">Add Standalone Entry</button>
+      </div>
+      <div class="charts">
+        <div class="chart-card">
+          <h3>Weight (kg)</h3>
+          <canvas id="weight-chart" width="600" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Temperature (°F)</h3>
+          <canvas id="temp-chart" width="600" height="220"></canvas>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="vitals-table">
+          <thead>
+            <tr>
+              <th>Date</th><th>Weight (kg)</th><th>Temp (°F)</th>
+              <th>Source</th><th>Notes</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="vitals-empty" class="muted" hidden>No vitals recorded yet.</p>
+    </section>
+
+    <!-- Due Soon Tab -->
+    <section class="tab-panel" id="tab-due">
+      <h2>Due Within 60 Days</h2>
+      <div class="table-wrap">
+        <table id="due-table">
+          <thead>
+            <tr>
+              <th>Next Due</th><th>Type</th><th>Product</th><th>Identifier</th><th>Notes</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="due-empty" class="muted" hidden>Nothing due in the next 60 days. </p>
+    </section>
+  </main>
+
+  <!-- Record modal -->
+  <div class="modal" id="record-modal" hidden>
+    <div class="modal-content wide">
+      <h2 id="record-modal-title">Add Record</h2>
+      <form id="record-form" enctype="multipart/form-data">
+        <input type="hidden" name="id" />
+        <div class="row">
+          <label>Date <input type="date" name="date" required /></label>
+          <label>Type
+            <select name="type" id="record-type" required>
+              <option value="vet_visit">Vet Visit</option>
+              <option value="vaccine">Vaccine</option>
+              <option value="medication">Medication</option>
+              <option value="grooming">Grooming</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+        </div>
+        <div id="details-block">
+          <div class="row">
+            <label>Product / Vaccine Name <input type="text" name="product_name" /></label>
+            <label>Identifier (lot/batch) <input type="text" name="identifier" /></label>
+          </div>
+          <label>Next Due Date <input type="date" name="next_due_date" /></label>
+        </div>
+        <label>Notes <textarea name="notes" rows="3"></textarea></label>
+        <fieldset class="vitals-fieldset">
+          <legend>Log Vitals at this visit (optional)</legend>
+          <div class="row">
+            <label>Weight (kg) <input type="number" name="weight_kg" step="0.01" min="0" /></label>
+            <label>Temperature (°F) <input type="number" name="temperature_f" step="0.1" /></label>
+          </div>
+        </fieldset>
+        <label>Photos <input type="file" name="photos" accept="image/*" multiple /></label>
+        <div id="existing-photos" class="thumb-row"></div>
+        <div class="modal-actions">
+          <button type="button" class="secondary" data-close>Cancel</button>
+          <button type="submit" class="primary">Save</button>
+        </div>
+        <p class="error" id="record-error" hidden></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vitals modal -->
+  <div class="modal" id="vitals-modal" hidden>
+    <div class="modal-content">
+      <h2 id="vitals-modal-title">Add Vitals Entry</h2>
+      <form id="vitals-form">
+        <input type="hidden" name="id" />
+        <label>Date <input type="date" name="measured_at" required /></label>
+        <div class="row">
+          <label>Weight (kg) <input type="number" name="weight_kg" step="0.01" min="0" /></label>
+          <label>Temperature (°F) <input type="number" name="temperature_f" step="0.1" /></label>
+        </div>
+        <label>Notes <textarea name="notes" rows="3"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="secondary" data-close>Cancel</button>
+          <button type="submit" class="primary">Save</button>
+        </div>
+        <p class="error" id="vitals-error" hidden></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/records.js"></script>
+  <script src="/js/vitals.js"></script>
+  <script src="/js/pet-detail.js"></script>
+  <script src="/js/pwa.js"></script>
+</body>
+</html>

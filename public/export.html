@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pawlog — Export</title>
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topnav">
+    <div class="brand"><a href="/pets">Pawlog</a></div>
+    <nav>
+      <a href="/pets">Pets</a>
+      <a href="/export" class="active">Export</a>
+      <a href="#" id="logout">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Export</h1>
+    <p class="muted">Download your full pet history.</p>
+
+    <div class="export-cards">
+      <div class="export-card">
+        <h2>Excel Workbook</h2>
+        <p>One sheet per pet, with records and vitals merged chronologically.</p>
+        <a class="primary button" href="/api/export/excel">Export to Excel (.xlsx)</a>
+      </div>
+      <div class="export-card">
+        <h2>JSON Backup</h2>
+        <p>Full-fidelity dump suitable for backup or future import.</p>
+        <a class="primary button" href="/api/export/json">Export to JSON</a>
+      </div>
+    </div>
+    <p class="muted small">Note: exports contain database content only. To back up photos, also copy the <code>uploads/</code> folder.</p>
+  </main>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/pwa.js"></script>
+</body>
+</html>

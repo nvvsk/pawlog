@@ -1,0 +1,9 @@
+node_modules/
+.env
+certs/
+data/
+uploads/
+logs/
+*.log
+.DS_Store
+.claude/
