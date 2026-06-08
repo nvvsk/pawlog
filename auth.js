@@ -30,10 +30,48 @@ async function verifyLogin(username, password) {
   return ok ? { id: user.id, username: user.username } : null;
 }
 
+function validatePassword(pw) {
+  if (!pw || typeof pw !== 'string') throw new Error('Password required');
+  if (pw.length < 8) throw new Error('Password must be at least 8 characters');
+}
+
+async function changePassword(username, currentPassword, newPassword) {
+  const user = getUser(username);
+  if (!user) throw new Error('User not found');
+  const ok = await bcrypt.compare(currentPassword || '', user.password_hash);
+  if (!ok) throw new Error('Current password is incorrect');
+  validatePassword(newPassword);
+  if (currentPassword === newPassword) throw new Error('New password must differ from current');
+  const hash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, user.id);
+}
+
+// Server-side / CLI reset: skips the current-password check. Never expose
+// via an HTTP endpoint — only call from a local script with FS access.
+async function resetPasswordUnchecked(username, newPassword) {
+  const user = getUser(username);
+  if (!user) throw new Error('User not found: ' + username);
+  validatePassword(newPassword);
+  const hash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, user.id);
+}
+
+function listUsernames() {
+  return db.prepare('SELECT username FROM users ORDER BY id').all().map((r) => r.username);
+}
+
 function requireAuth(req, res, next) {
   if (req.session && req.session.user) return next();
   if (req.path.startsWith('/api/')) return res.status(401).json({ error: 'Not authenticated' });
   return res.redirect('/login');
 }
 
-module.exports = { hasUser, createUser, verifyLogin, requireAuth };
+module.exports = {
+  hasUser,
+  createUser,
+  verifyLogin,
+  requireAuth,
+  changePassword,
+  resetPasswordUnchecked,
+  listUsernames,
+};

@@ -61,8 +61,15 @@ self.addEventListener('fetch', (event) => {
   // 1. API: always go to the network. Don't cache.
   if (url.pathname.startsWith('/api/')) return;
 
-  // 2. Auth / setup endpoints: passthrough.
-  if (url.pathname === '/login' || url.pathname === '/setup') return;
+  // 2. Auth / setup / cert endpoints: passthrough, never cache.
+  // Cert files must always come fresh from the server so a regenerated cert
+  // is picked up immediately.
+  if (
+    url.pathname === '/login' ||
+    url.pathname === '/setup' ||
+    url.pathname === '/cert-help' ||
+    url.pathname.startsWith('/cert/')
+  ) return;
 
   // 3. User-uploaded photos: cache-first.
   if (url.pathname.startsWith('/uploads/')) {

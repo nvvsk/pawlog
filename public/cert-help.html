@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pawlog — Install Certificate</title>
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/png" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="container cert-help">
+    <a class="back-link" href="/login">← Back to sign in</a>
+    <h1>Install the Pawlog Certificate</h1>
+    <p class="muted">
+      Pawlog runs on a self-signed HTTPS certificate. Until you trust it on your
+      device, your browser will warn that the connection is not private and the
+      PWA may not work fully offline. Install the certificate once per device to
+      stop the warnings.
+    </p>
+
+    <section class="cert-card">
+      <h2>1. Download</h2>
+      <div class="cert-downloads">
+        <a class="button primary" href="/cert/download/crt" download>Download for Android (.crt)</a>
+        <a class="button primary" href="/cert/download/cer" download>Download for iOS (.cer)</a>
+        <a class="button" href="/cert/download/pem" download>Download .pem</a>
+      </div>
+      <p class="small muted" id="cert-info">Loading certificate details…</p>
+    </section>
+
+    <section class="cert-card">
+      <h2>2. Install</h2>
+      <div class="cert-tabs" role="tablist">
+        <button class="cert-tab" data-platform="ios" role="tab">iOS / iPadOS</button>
+        <button class="cert-tab" data-platform="android" role="tab">Android</button>
+        <button class="cert-tab" data-platform="macos" role="tab">macOS</button>
+        <button class="cert-tab" data-platform="windows" role="tab">Windows</button>
+      </div>
+
+      <div class="cert-panel" data-platform="ios">
+        <h3>iOS / iPadOS</h3>
+        <ol>
+          <li>
+            Open this page in <strong>Safari</strong> (Chrome on iOS will not
+            trigger profile installation).
+          </li>
+          <li>Tap <strong>Download for iOS (.cer)</strong> above. Allow the download when prompted.</li>
+          <li>Open the iOS <strong>Settings</strong> app. At the top you should see <strong>Profile Downloaded</strong>. Tap it.
+            <br /><span class="small muted">If you don't see it, go to <em>Settings → General → VPN &amp; Device Management</em> and find <strong>Pawlog</strong> under <em>Downloaded Profile</em>.</span>
+          </li>
+          <li>Tap <strong>Install</strong> (top-right), enter your device passcode, then tap <strong>Install</strong> again to confirm the warning.</li>
+          <li>Go to <strong>Settings → General → About → Certificate Trust Settings</strong>.</li>
+          <li>Toggle <strong>Enable Full Trust</strong> for the <em>Pawlog</em> certificate, then confirm.</li>
+          <li>Return to Safari, reload Pawlog. The lock icon should now appear without warnings.</li>
+        </ol>
+      </div>
+
+      <div class="cert-panel" data-platform="android" hidden>
+        <h3>Android (Chrome)</h3>
+        <ol>
+          <li>Tap <strong>Download for Android (.crt)</strong> above.</li>
+          <li>Open the Android <strong>Settings</strong> app.</li>
+          <li>
+            Go to <strong>Security &amp; privacy → More security &amp; privacy → Encryption &amp; credentials → Install a certificate → CA certificate</strong>.
+            <br /><span class="small muted">Exact path varies by manufacturer. Other common paths:
+            <em>Settings → Security → Install from storage</em>, or
+            <em>Settings → Biometrics &amp; security → Other security settings → Install from device storage</em>.</span>
+          </li>
+          <li>Acknowledge the "Your connection won't be private" warning and tap <strong>Install anyway</strong>.</li>
+          <li>Select the downloaded <strong>pawlog-ca.crt</strong> file.</li>
+          <li>Give it a name (e.g. <em>Pawlog</em>) and confirm.</li>
+          <li>Reopen Chrome and visit Pawlog. The certificate warning should be gone.</li>
+        </ol>
+        <p class="small muted">
+          <strong>Note:</strong> Android 7+ restricts user-installed CAs from being trusted by other apps,
+          but Chrome and the PWA running in Chrome will trust it correctly.
+        </p>
+      </div>
+
+      <div class="cert-panel" data-platform="macos" hidden>
+        <h3>macOS</h3>
+        <ol>
+          <li>Click <strong>Download .pem</strong> above (or .crt).</li>
+          <li>Open the downloaded file. <strong>Keychain Access</strong> will launch.</li>
+          <li>Add the certificate to the <strong>System</strong> keychain when prompted; enter your password.</li>
+          <li>Find <em>Pawlog</em> (or <em>localhost</em>) in Keychain Access, double-click it.</li>
+          <li>Expand <strong>Trust</strong> and set <strong>When using this certificate</strong> to <strong>Always Trust</strong>.</li>
+          <li>Close the window and authenticate again to save.</li>
+          <li>Quit and reopen your browser, then revisit Pawlog.</li>
+        </ol>
+      </div>
+
+      <div class="cert-panel" data-platform="windows" hidden>
+        <h3>Windows</h3>
+        <ol>
+          <li>Click <strong>Download .pem</strong> or <strong>.crt</strong> above.</li>
+          <li>Right-click the downloaded file → <strong>Install Certificate</strong>.</li>
+          <li>Choose <strong>Local Machine</strong> (admin) or <strong>Current User</strong> and click Next.</li>
+          <li>Select <strong>Place all certificates in the following store</strong> → Browse → choose <strong>Trusted Root Certification Authorities</strong>.</li>
+          <li>Click Next → Finish. Accept the security warning.</li>
+          <li>Restart your browser and revisit Pawlog.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="cert-card">
+      <h2>3. Verify</h2>
+      <p>After installing, reload Pawlog. You should see a lock icon and no warning. If you still get an error:</p>
+      <ul>
+        <li>Force-quit and reopen your browser.</li>
+        <li>On iOS, double-check <em>Certificate Trust Settings</em> — the toggle must be ON.</li>
+        <li>Make sure you accessed Pawlog using the same hostname (e.g. <code>localhost</code> or your server's IP) that the certificate was issued for.</li>
+      </ul>
+    </section>
+  </div>
+  <script src="/js/cert-help.js"></script>
+</body>
+</html>

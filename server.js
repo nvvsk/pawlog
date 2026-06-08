@@ -50,7 +50,7 @@ app.use(
       secure: true,
       httpOnly: true,
       sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      maxAge: 60 * 60 * 1000,
     },
   })
 );
@@ -72,6 +72,55 @@ app.get('/login', (req, res) => {
 app.get('/setup', (req, res) => {
   if (auth.hasUser()) return res.redirect('/login');
   res.sendFile(path.join(__dirname, 'public', 'setup.html'));
+});
+
+// --- Public certificate help & download ---
+// These endpoints are intentionally outside the auth wall: users hitting an
+// SSL/TLS error on a fresh device may not be logged in (or be unable to log in)
+// until they install our self-signed CA.
+app.get('/cert-help', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'cert-help.html'));
+});
+
+const CERT_FILE = path.join(__dirname, 'certs', 'server.crt');
+
+app.get('/cert/info', (_req, res) => {
+  try {
+    const pem = fs.readFileSync(CERT_FILE, 'utf8');
+    const forge = require('node-forge');
+    const cert = forge.pki.certificateFromPem(pem);
+    const subject = cert.subject.getField('CN');
+    const issuer = cert.issuer.getField('CN');
+    const fp = forge.md.sha256.create();
+    fp.update(forge.asn1.toDer(forge.pki.certificateToAsn1(cert)).getBytes());
+    res.json({
+      commonName: subject ? subject.value : null,
+      issuer: issuer ? issuer.value : null,
+      notBefore: cert.validity.notBefore,
+      notAfter: cert.validity.notAfter,
+      sha256: fp.digest().toHex().match(/.{2}/g).join(':').toUpperCase(),
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Could not read certificate' });
+  }
+});
+
+// Serve the same PEM cert with platform-friendly filenames and MIME types.
+// Android/Chrome accepts .crt; iOS Safari handles .pem/.crt and offers to
+// install it as a configuration profile.
+app.get('/cert/download/:format', (req, res) => {
+  const format = (req.params.format || '').toLowerCase();
+  const allowed = { crt: 'application/x-x509-ca-cert', pem: 'application/x-pem-file', cer: 'application/pkix-cert' };
+  if (!allowed[format]) return res.status(404).json({ error: 'Unsupported format' });
+  try {
+    const pem = fs.readFileSync(CERT_FILE);
+    res.setHeader('Content-Type', allowed[format]);
+    res.setHeader('Content-Disposition', `attachment; filename="pawlog-ca.${format}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(pem);
+  } catch (err) {
+    res.status(500).json({ error: 'Could not read certificate' });
+  }
 });
 
 // --- Auth API ---
@@ -103,6 +152,31 @@ app.post('/api/auth/logout', (req, res) => {
   req.session.destroy(() => res.json({ ok: true }));
 });
 
+const changePasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many attempts. Try again later.' },
+});
+
+app.post('/api/auth/change-password', changePasswordLimiter, async (req, res) => {
+  try {
+    if (!req.session || !req.session.user) return res.status(401).json({ error: 'Not authenticated' });
+    const { currentPassword, newPassword } = req.body || {};
+    await auth.changePassword(req.session.user.username, currentPassword, newPassword);
+    // Rotate the session ID to defeat fixation. Preserve the user binding.
+    const user = req.session.user;
+    req.session.regenerate((err) => {
+      if (err) return res.status(500).json({ error: 'Session error' });
+      req.session.user = user;
+      res.json({ ok: true });
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 app.get('/api/auth/me', (req, res) => {
   if (req.session && req.session.user) return res.json({ username: req.session.user.username });
   res.status(401).json({ error: 'Not authenticated' });
@@ -113,12 +187,17 @@ app.use((req, res, next) => {
   if (
     req.path === '/login' ||
     req.path === '/setup' ||
+    req.path === '/cert-help' ||
+    req.path === '/cert/info' ||
+    req.path.startsWith('/cert/download/') ||
     req.path.startsWith('/api/auth/') ||
     req.path === '/api/setup' ||
     req.path === '/css/styles.css' ||
     req.path === '/js/login.js' ||
     req.path === '/js/setup.js' ||
     req.path === '/js/pwa.js' ||
+    req.path === '/js/cert-monitor.js' ||
+    req.path === '/js/cert-help.js' ||
     req.path === '/sw.js' ||
     req.path === '/manifest.webmanifest' ||
     req.path === '/favicon.ico' ||
